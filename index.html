@@ -42,14 +42,19 @@
         <article class="panel storage-panel">
           <div class="panel-head"><div><span class="eyebrow">LOCAL VIDEO PICKER</span><h3>Select a video</h3></div><span class="tag green-tag">DEVICE ONLY</span></div>
           <p class="muted">Tap the button and choose Gallery, Photos or Files if Android offers those options.</p>
-          <label class="btn btn-primary picker-label" for="galleryPicker">Choose video from device</label>
-          <input id="galleryPicker" class="visually-hidden" type="file" accept="video/*">
-          <div id="galleryEmpty" class="storage-empty">No video selected yet.</div>
-          <div id="galleryDetails" class="storage-details" hidden>
-            <video id="galleryPreview" controls playsinline preload="metadata"></video>
-            <div class="file-meta"><strong id="galleryFileName"></strong><span id="galleryFileSize"></span><span id="galleryFileType"></span></div>
-            <div class="storage-actions"><a id="saveVideo" class="btn btn-primary" href="#" download>Save video to device</a><button class="btn btn-secondary" id="clearVideo" type="button">Clear dashboard selection</button></div>
+          <label class="btn btn-primary picker-label" for="galleryPicker">Add videos to Dashboard storage</label>
+          <input id="galleryPicker" class="visually-hidden" type="file" accept="video/*" multiple>
+          <div class="storage-toolbar">
+            <label class="select-all"><input id="selectAllVideos" type="checkbox"> Select All</label>
+            <span id="videoCount" class="muted">0 videos</span>
           </div>
+          <div id="videoStorageList" class="video-storage-list"><div class="storage-empty">No videos in temporary Dashboard storage yet.</div></div>
+          <div class="storage-actions bulk-actions">
+            <button class="btn btn-secondary" id="deselectVideos" type="button">Deselect All</button>
+            <button class="btn btn-danger" id="deleteSelectedVideos" type="button" disabled>Delete Selected</button>
+            <button class="btn btn-danger" id="deleteAllVideos" type="button" disabled>Delete All</button>
+          </div>
+          <p class="small muted">Select one, several, or all videos. Nothing is deleted unless you press a delete button and confirm.</p>
           <div class="notice warning"><span class="notice-icon">!</span><div><strong>Important Android limitation</strong><p>This browser page cannot continuously sync the whole Gallery, write directly into a chosen Gallery folder, or delete Gallery originals. Save may go to Downloads; Android decides where it appears. Check the saved file in Gallery/Files before clearing this page.</p></div></div>
           <p class="small muted">Privacy: the selected video is handled locally in this open browser tab. It is not sent to GitHub or a server. Reloading or closing the tab clears the selection.</p>
         </article>
