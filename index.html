@@ -7,7 +7,7 @@
   <meta name="description" content="Money Decoded production planning dashboard.">
   <title>Money Decoded · Control Center</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body>
   <div class="shell">
@@ -40,11 +40,13 @@
       <section class="view" id="view-gallery">
         <div class="section-head"><div><span class="eyebrow">AI OUTPUT LIBRARY</span><h2>Generated Videos</h2><p class="muted">Every completed AI video will appear here automatically. Download it or delete it when you choose.</p></div></div>
         <article class="panel storage-panel">
-          <div class="panel-head"><div><span class="eyebrow">AI VIDEO GENERATOR</span><h3>Create a video</h3></div><span class="tag amber-tag">GENERATOR NOT CONNECTED</span></div>
+          <div class="panel-head"><div><span class="eyebrow">AI VIDEO GENERATOR</span><h3>Create a video</h3></div><span class="tag amber-tag">EXTERNAL DEMO ONLY</span></div>
+          <p class="muted">LTX-2.5 is selected. The official Hugging Face demo can be opened separately, but it uses a shared GPU queue and is not connected to this dashboard yet.</p>
+          <div class="storage-actions"><a class="btn btn-primary" href="https://huggingface.co/spaces/Lightricks/LTX-2.5" target="_blank" rel="noopener noreferrer">Open official LTX-2.5 demo ↗</a></div>
           <label class="small muted" for="videoPrompt">Video prompt</label>
           <textarea id="videoPrompt" rows="4" placeholder="Describe the scene or video you want the AI to create…" disabled></textarea>
           <div class="storage-actions"><button class="btn btn-primary" id="generateVideo" type="button" disabled>Generate Video · Integration pending</button></div>
-          <p id="generatorStatus" class="small muted" role="status">Wan 2.2 / video generation backend has not been connected. This button stays disabled until a real generator is configured.</p>
+          <p id="generatorStatus" class="small muted" role="status">LTX-2.5 is selected, but direct dashboard generation and automatic saving are not connected. The official demo opens separately; free GPU queue availability is limited.</p>
         </article>
         <article class="panel storage-panel generated-library">
           <div class="panel-head"><div><span class="eyebrow">OUTPUTS FROM AI GENERATOR</span><h3>My generated videos</h3></div><span class="tag green-tag">AUTO-SAVED OUTPUTS</span></div>
@@ -61,6 +63,6 @@
       <footer class="footer"><span>Money Decoded · Control Center</span><span>Prototype · No AI agents connected · No publishing access</span></footer>
     </main>
   </div>
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>
