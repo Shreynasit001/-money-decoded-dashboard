@@ -7,7 +7,7 @@
   <meta name="description" content="Money Decoded production planning dashboard.">
   <title>Money Decoded · Control Center</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=7">
 </head>
 <body>
   <div class="shell">
@@ -44,7 +44,9 @@
           <p class="muted">Choose one or multiple video files. Videos remain in Dashboard storage across page reloads, subject to browser storage availability.</p>
           <label class="btn btn-primary picker-label" for="galleryPicker">Add videos to Dashboard storage</label>
           <input id="galleryPicker" class="visually-hidden" type="file" accept="video/*" multiple>
-          <p id="storageStatus" class="small muted" role="status" aria-live="polite">Opening local storage…</p>\n          <div class="storage-toolbar">
+          <p id="storageStatus" class="small muted" role="status" aria-live="polite">Opening local storage…</p>
+          <p id="storageUsage" class="small muted">Checking browser storage usage…</p>
+          <div class="storage-toolbar">
             <label class="select-all"><input id="selectAllVideos" type="checkbox"> Select All</label>
             <span id="videoCount" class="muted">0 videos</span>
           </div>
@@ -63,6 +65,6 @@
       <footer class="footer"><span>Money Decoded · Control Center</span><span>Prototype · No AI agents connected · No publishing access</span></footer>
     </main>
   </div>
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
