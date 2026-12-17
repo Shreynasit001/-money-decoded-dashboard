@@ -13,7 +13,7 @@ After GitHub Pages is enabled, open: https://shreynasit001.github.io/-money-deco
 - No API calls, telemetry, credential fields, agent execution or publishing access.
 
 ## Important limitations
-This is a user-interface prototype, not an AI agent backend. The AI generator is not connected yet: the Generate button remains disabled and no video can be generated from this prototype. The library bridge is prepared to receive completed video output from a future backend. It does not connect to Wan 2.2, Pocket TTS, YouTube Studio or analytics, and it cannot yet run generation jobs or upload content. Browser storage is device-local and may be cleared by the browser or operating system; maintain separate backups of important files. A secure backend, verified service integrations, permission boundaries, tests and explicit human approval are still required.
+This is a user-interface prototype, not an AI agent backend. LTX-2.5 is the selected video engine. The dashboard now links to the official Hugging Face LTX-2.5 demo, which runs separately on a shared GPU queue. That demo is not connected to this dashboard: the Generate button remains disabled, and generated outputs do not automatically enter this library. The library bridge is prepared to receive completed video output from a future backend. It does not connect directly to LTX-2.5, Pocket TTS, YouTube Studio or analytics, and it cannot yet run generation jobs or upload content. Browser storage is device-local and may be cleared by the browser or operating system; maintain separate backups of important files. A secure backend, verified service integrations, permission boundaries, tests and explicit human approval are still required.
 
 ## Security
 This repository is public. Anyone can read its files and commit history. Never commit passwords, API keys, tokens, recovery codes or private personal data. No browser-only dashboard can guarantee absolute security.
@@ -22,3 +22,8 @@ This repository is public. Anyone can read its files and commit history. Never c
 In repository Settings → Pages, choose **Deploy from a branch**, select **main** and **/(root)**, then Save. Wait for the Pages deployment to finish.
 
 <!-- Pages refresh: Gallery Storage page added. -->
+
+
+## LTX-2.5 status
+
+The dashboard provides an external link to the official Lightricks Space. Hugging Face documents ZeroGPU quota limits (Free account: 5 minutes/day; unauthenticated: 2 minutes/day), and shared capacity can be unavailable. This is for limited testing, not a guaranteed production schedule. Model access requires accepting the model license. See the [LTX-2.5 model card](https://huggingface.co/Lightricks/LTX-2.5) and [Hugging Face Space API/quota documentation](https://huggingface.co/docs/hub/en/spaces-api-endpoints).
