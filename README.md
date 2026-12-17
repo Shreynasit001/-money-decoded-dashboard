@@ -19,3 +19,5 @@ This repository is public. Anyone can read its files and commit history. Never c
 
 ## Hosting
 In repository Settings → Pages, choose **Deploy from a branch**, select **main** and **/(root)**, then Save. Wait for the Pages deployment to finish.
+
+<!-- Pages refresh: Gallery Storage page added. -->
