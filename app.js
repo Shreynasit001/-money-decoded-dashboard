@@ -119,7 +119,7 @@ window.MoneyDecoded.addGeneratedVideo=async function(blob,metadata={}){
   updateStorageEstimate();return id;
 };
 const generatorStatus=document.getElementById("generatorStatus");
-document.getElementById("generateVideo").addEventListener("click",()=>{if(generatorStatus)generatorStatus.textContent="Generation is unavailable: no AI video backend is connected yet.";});
+// The browser-generator.js module owns the Generate Video action.
 videoStorageList.addEventListener("change",event=>{
   const input=event.target.closest("[data-select-video]");if(!input)return;
   const id=Number(input.dataset.selectVideo);if(input.checked)selectedIds.add(id);else selectedIds.delete(id);renderVideoStorage();
