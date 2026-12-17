@@ -25,7 +25,7 @@ window.showDashboardView=function(n){showView(n);if(location.hash!=="#"+n)histor
 document.querySelectorAll(".nav-link").forEach(a=>a.addEventListener("click",event=>{event.preventDefault();const view=a.dataset.view;showView(view);if(location.hash!=="#"+view)history.pushState(null,"","#"+view);}));document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));window.addEventListener("hashchange",()=>showView(location.hash.slice(1)));window.addEventListener("popstate",()=>showView(location.hash.slice(1)));showView(location.hash.slice(1)||"overview");
 
 // Persistent local video storage using IndexedDB. No automatic deletion.
-const galleryPicker=document.getElementById("galleryPicker");
+
 const videoStorageList=document.getElementById("videoStorageList");
 const selectAllVideos=document.getElementById("selectAllVideos");
 const videoCount=document.getElementById("videoCount");
@@ -78,7 +78,7 @@ function renderVideoStorage(){
   selectAllVideos.checked=storedVideos.length>0&&selected===storedVideos.length;
   selectAllVideos.indeterminate=selected>0&&selected<storedVideos.length;
   deleteSelectedVideos.disabled=selected===0;deleteAllVideos.disabled=storedVideos.length===0;
-  if(!storedVideos.length){videoStorageList.innerHTML='<div class="storage-empty">No videos saved in Dashboard storage yet.</div>';return;}
+  if(!storedVideos.length){videoStorageList.innerHTML='<div class="storage-empty">No AI-generated videos yet. Connect the generator to populate this library.</div>';return;}
   videoStorageList.innerHTML=storedVideos.map(v=>'<article class="stored-video" data-video-id="'+v.id+'"><label class="stored-video-select"><input type="checkbox" data-select-video="'+v.id+'" '+(selectedIds.has(v.id)?'checked':'')+' aria-label="Select '+escapeVideoText(v.name)+'"></label><div class="stored-video-info"><strong>'+escapeVideoText(v.name)+'</strong><span>'+formatVideoSize(v.size)+' · '+escapeVideoText(v.type||"Video")+'</span></div><button class="btn btn-secondary stored-preview" type="button" data-preview-video="'+v.id+'">Preview</button><a class="btn btn-secondary stored-download" href="'+v.url+'" download="'+escapeVideoText(v.name)+'">Save to device</a></article>').join("");
 }
 async function loadStoredVideos(){
@@ -106,17 +106,20 @@ async function deleteVideos(ids){
     if(storageStatus)storageStatus.textContent="Deleted "+targets.length+" video"+(targets.length===1?"":"s")+" from Dashboard storage.";updateStorageEstimate();
   }catch(error){alert("Delete failed. Your videos were not intentionally removed: "+(error.message||"storage error"));}
 }
-galleryPicker.addEventListener("change",async()=>{
-  const files=Array.from(galleryPicker.files||[]).filter(file=>file.type.startsWith("video/"));
-  if(!files.length){galleryPicker.value="";return;}
-  if(!db){alert("Persistent storage is not ready. Refresh the page and try again.");galleryPicker.value="";return;}
-  try{
-    const persistent=await requestPersistentStorage();
-    for(const file of files){const record={name:file.name,type:file.type,size:file.size,blob:file,addedAt:Date.now()};const id=await dbRequest("readwrite",store=>store.add(record));storedVideos.push({...record,id,url:URL.createObjectURL(file)});}
-    renderVideoStorage();if(storageStatus)storageStatus.textContent="Saved "+files.length+" video"+(files.length===1?"":"s")+" in this browser's local storage."+(persistent?" Persistent storage permission granted.":" Browser may still clear local data.");updateStorageEstimate();
-  }catch(error){renderVideoStorage();if(storageStatus)storageStatus.textContent="Some selected files may have saved before the error. Check the list before retrying.";updateStorageEstimate();alert("Browser storage could not save every selected video. Check the list and available phone storage. "+(error.message||""));}
-  galleryPicker.value="";
-});
+// Generator integration bridge: a future backend passes its completed video Blob here.
+window.MoneyDecoded=window.MoneyDecoded||{};
+window.MoneyDecoded.addGeneratedVideo=async function(blob,metadata={}){
+  if(!(blob instanceof Blob)||!blob.type.startsWith("video/"))throw new Error("Generator must provide a video Blob.");
+  if(!db)throw new Error("Generated-video storage is not ready yet.");
+  const safeName=String(metadata.name||("money-decoded-"+new Date().toISOString().replace(/[:.]/g,"-")+".mp4")).slice(0,180);
+  const record={name:safeName,type:blob.type,size:blob.size,blob,addedAt:Date.now(),source:"ai-generator",prompt:String(metadata.prompt||"").slice(0,2000)};
+  const id=await dbRequest("readwrite",store=>store.add(record));
+  storedVideos.push({...record,id,url:URL.createObjectURL(blob)});
+  renderVideoStorage();if(storageStatus)storageStatus.textContent="AI-generated video received and saved in Dashboard library.";
+  updateStorageEstimate();return id;
+};
+const generatorStatus=document.getElementById("generatorStatus");
+document.getElementById("generateVideo").addEventListener("click",()=>{if(generatorStatus)generatorStatus.textContent="Generation is unavailable: no AI video backend is connected yet.";});
 videoStorageList.addEventListener("change",event=>{
   const input=event.target.closest("[data-select-video]");if(!input)return;
   const id=Number(input.dataset.selectVideo);if(input.checked)selectedIds.add(id);else selectedIds.delete(id);renderVideoStorage();
