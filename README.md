@@ -9,7 +9,7 @@ After GitHub Pages is enabled, open: https://shreynasit001.github.io/-money-deco
 - Responsive navigation: Overview, Agent roster, Production workflow, Security and Setup.
 - Search/filter for 11 planned specialist roles.
 - Local release checklist (selections reset on reload).
-- Persistent local video storage using browser IndexedDB, with multi-select, preview, download, Select All, Delete Selected and Delete All. Deletion requires confirmation and is never automatic.
+- Persistent local video storage using browser IndexedDB, with multi-select, preview, download, Select All, Delete Selected and Delete All. Deletion requires confirmation and is never automatic. The page requests persistent browser storage where supported and displays an approximate usage/quota estimate.
 - No API calls, telemetry, credential fields, agent execution or publishing access.
 
 ## Important limitations
