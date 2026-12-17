@@ -111,7 +111,8 @@ window.MoneyDecoded=window.MoneyDecoded||{};
 window.MoneyDecoded.addGeneratedVideo=async function(blob,metadata={}){
   if(!(blob instanceof Blob)||!blob.type.startsWith("video/"))throw new Error("Generator must provide a video Blob.");
   if(!db)db=await openVideoDB();
-  const safeName=String(metadata.name||("money-decoded-"+new Date().toISOString().replace(/[:.]/g,"-")+".mp4")).slice(0,180);
+  const extension=blob.type.includes("webm")?".webm":blob.type.includes("mp4")?".mp4":".video";
+  const safeName=String(metadata.name||("money-decoded-"+new Date().toISOString().replace(/[:.]/g,"-")+extension)).slice(0,180);
   const record={name:safeName,type:blob.type,size:blob.size,blob,addedAt:Date.now(),source:"ai-generator",prompt:String(metadata.prompt||"").slice(0,2000)};
   const id=await dbRequest("readwrite",store=>store.add(record));
   storedVideos.push({...record,id,url:URL.createObjectURL(blob)});
