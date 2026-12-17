@@ -1,0 +1,33 @@
+name: Dashboard mobile browser QA
+
+on:
+  push:
+    paths:
+      - "index.html"
+      - "app.js"
+      - "browser-generator.js"
+      - "styles.css"
+      - "tests/**"
+      - ".github/workflows/dashboard-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve dashboard
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/dashboard-server.log 2>&1 &
+          echo $! >/tmp/dashboard-server.pid
+      - name: Run mobile viewport and storage tests
+        run: node tests/dashboard-mobile.spec.cjs
