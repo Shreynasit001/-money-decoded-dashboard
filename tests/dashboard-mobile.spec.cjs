@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
  const page=await browser.newPage({viewport:{width:393,height:873},deviceScaleFactor:2,isMobile:true,hasTouch:true});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.goto("http://127.0.0.1:4173/",{waitUntil:"networkidle"});
+ await page.locator("#menuBtn").click();
  await page.getByRole("link",{name:/Generated Videos/i}).click();
  await page.waitForSelector("#videoStorageList");
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
