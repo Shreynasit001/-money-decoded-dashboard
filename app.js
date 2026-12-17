@@ -46,11 +46,24 @@ function openVideoDB(){
 }
 function dbRequest(mode,action){
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction("videos",mode);const store=tx.objectStore("videos");let req;
-    try{req=action(store);}catch(e){reject(e);return;}
-    if(req){req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||tx.error);}
-    else{tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error);}
+    let tx,req,result;
+    try{tx=db.transaction("videos",mode);req=action(tx.objectStore("videos"));}
+    catch(error){reject(error);return;}
+    if(req){req.onsuccess=()=>{result=req.result;};req.onerror=()=>reject(req.error||new Error("Storage request failed."));}
+    tx.oncomplete=()=>resolve(req?result:true);
+    tx.onerror=()=>reject(tx.error||new Error("Storage transaction failed."));
+    tx.onabort=()=>reject(tx.error||new Error("Storage transaction was cancelled."));
   });
+}
+async function updateStorageEstimate(){
+  const usage=document.getElementById("storageUsage");
+  if(!usage)return;
+  if(!navigator.storage||!navigator.storage.estimate){usage.textContent="Browser storage quota estimate is not available on this device.";return;}
+  try{
+    const estimate=await navigator.storage.estimate();
+    const used=Number(estimate.usage||0),quota=Number(estimate.quota||0);
+    usage.textContent=quota?("Approx. browser storage used: "+formatVideoSize(used)+" of "+formatVideoSize(quota)+". Actual available space can change."):("Browser storage usage: "+formatVideoSize(used)+". Quota not reported.");
+  }catch(_){usage.textContent="Could not read browser storage estimate.";}
 }
 function formatVideoSize(bytes){return bytes>=1024*1024?(bytes/(1024*1024)).toFixed(1)+" MB":(bytes/1024).toFixed(0)+" KB";}
 function escapeVideoText(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
@@ -72,6 +85,7 @@ async function loadStoredVideos(){
     nextVideoId=storedVideos.reduce((m,v)=>Math.max(m,v.id+1),1);
     refreshVideoURLs();renderVideoStorage();
     if(storageStatus)storageStatus.textContent="Local storage ready · "+storedVideos.length+" saved videos";
+    updateStorageEstimate();
   }catch(error){
     if(storageStatus)storageStatus.textContent="Local storage unavailable: "+(error.message||"browser storage error");
     videoStorageList.innerHTML='<div class="storage-empty">This browser could not open persistent storage. Try a current version of Chrome.</div>';
@@ -85,7 +99,7 @@ async function deleteVideos(ids){
     await new Promise((resolve,reject)=>{const tx=db.transaction("videos","readwrite");const store=tx.objectStore("videos");ids.forEach(id=>store.delete(id));tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("Delete transaction aborted."));});
     targets.forEach(v=>{if(v.url)URL.revokeObjectURL(v.url);selectedIds.delete(v.id);});
     storedVideos=storedVideos.filter(v=>!ids.includes(v.id));renderVideoStorage();
-    if(storageStatus)storageStatus.textContent="Deleted "+targets.length+" video"+(targets.length===1?"":"s")+" from Dashboard storage.";
+    if(storageStatus)storageStatus.textContent="Deleted "+targets.length+" video"+(targets.length===1?"":"s")+" from Dashboard storage.";updateStorageEstimate();
   }catch(error){alert("Delete failed. Your videos were not intentionally removed: "+(error.message||"storage error"));}
 }
 galleryPicker.addEventListener("change",async()=>{
@@ -94,8 +108,8 @@ galleryPicker.addEventListener("change",async()=>{
   if(!db){alert("Persistent storage is not ready. Refresh the page and try again.");galleryPicker.value="";return;}
   try{
     for(const file of files){const record={name:file.name,type:file.type,size:file.size,blob:file,addedAt:Date.now()};const id=await dbRequest("readwrite",store=>store.add(record));storedVideos.push({...record,id,url:URL.createObjectURL(file)});}
-    renderVideoStorage();if(storageStatus)storageStatus.textContent="Saved "+files.length+" video"+(files.length===1?"":"s")+" in this browser's local storage.";
-  }catch(error){alert("Browser storage could not save every selected video. Check free phone storage and browser permissions. "+(error.message||""));}
+    renderVideoStorage();if(storageStatus)storageStatus.textContent="Saved "+files.length+" video"+(files.length===1?"":"s")+" in this browser's local storage.";updateStorageEstimate();
+  }catch(error){renderVideoStorage();if(storageStatus)storageStatus.textContent="Some selected files may have saved before the error. Check the list before retrying.";updateStorageEstimate();alert("Browser storage could not save every selected video. Check the list and available phone storage. "+(error.message||""));}
   galleryPicker.value="";
 });
 videoStorageList.addEventListener("change",event=>{
