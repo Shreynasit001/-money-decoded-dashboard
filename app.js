@@ -55,6 +55,10 @@ function dbRequest(mode,action){
     tx.onabort=()=>reject(tx.error||new Error("Storage transaction was cancelled."));
   });
 }
+async function requestPersistentStorage(){
+  if(!navigator.storage||!navigator.storage.persist)return false;
+  try{return await navigator.storage.persist();}catch(_){return false;}
+}
 async function updateStorageEstimate(){
   const usage=document.getElementById("storageUsage");
   if(!usage)return;
@@ -107,8 +111,9 @@ galleryPicker.addEventListener("change",async()=>{
   if(!files.length){galleryPicker.value="";return;}
   if(!db){alert("Persistent storage is not ready. Refresh the page and try again.");galleryPicker.value="";return;}
   try{
+    const persistent=await requestPersistentStorage();
     for(const file of files){const record={name:file.name,type:file.type,size:file.size,blob:file,addedAt:Date.now()};const id=await dbRequest("readwrite",store=>store.add(record));storedVideos.push({...record,id,url:URL.createObjectURL(file)});}
-    renderVideoStorage();if(storageStatus)storageStatus.textContent="Saved "+files.length+" video"+(files.length===1?"":"s")+" in this browser's local storage.";updateStorageEstimate();
+    renderVideoStorage();if(storageStatus)storageStatus.textContent="Saved "+files.length+" video"+(files.length===1?"":"s")+" in this browser's local storage."+(persistent?" Persistent storage permission granted.":" Browser may still clear local data.");updateStorageEstimate();
   }catch(error){renderVideoStorage();if(storageStatus)storageStatus.textContent="Some selected files may have saved before the error. Check the list before retrying.";updateStorageEstimate();alert("Browser storage could not save every selected video. Check the list and available phone storage. "+(error.message||""));}
   galleryPicker.value="";
 });
