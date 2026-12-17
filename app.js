@@ -24,39 +24,61 @@ function showView(n){if(!titles[n])n="overview";document.querySelectorAll(".view
 window.showDashboardView=function(n){showView(n);if(location.hash!=="#"+n)history.pushState(null,"","#"+n);window.scrollTo({top:0,behavior:"smooth"});};
 document.querySelectorAll(".nav-link").forEach(a=>a.addEventListener("click",event=>{event.preventDefault();const view=a.dataset.view;showView(view);if(location.hash!=="#"+view)history.pushState(null,"","#"+view);}));document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));window.addEventListener("hashchange",()=>showView(location.hash.slice(1)));window.addEventListener("popstate",()=>showView(location.hash.slice(1)));showView(location.hash.slice(1)||"overview");
 
-// Local-only Gallery/file-picker workflow. No upload, cloud sync or deletion of originals.
+// Temporary Dashboard video storage. User-triggered deletion only; no auto-delete.
 const galleryPicker=document.getElementById("galleryPicker");
-const galleryEmpty=document.getElementById("galleryEmpty");
-const galleryDetails=document.getElementById("galleryDetails");
-const galleryPreview=document.getElementById("galleryPreview");
-const galleryFileName=document.getElementById("galleryFileName");
-const galleryFileSize=document.getElementById("galleryFileSize");
-const galleryFileType=document.getElementById("galleryFileType");
-const saveVideo=document.getElementById("saveVideo");
-let selectedVideo=null, selectedVideoUrl=null;
-function clearGallerySelection(){
-  if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);
-  selectedVideo=null;selectedVideoUrl=null;
-  galleryPreview.removeAttribute("src");galleryPreview.load();
-  saveVideo.removeAttribute("href");saveVideo.removeAttribute("download");
-  galleryPicker.value="";galleryDetails.hidden=true;galleryEmpty.hidden=false;
+const videoStorageList=document.getElementById("videoStorageList");
+const selectAllVideos=document.getElementById("selectAllVideos");
+const videoCount=document.getElementById("videoCount");
+const deleteSelectedVideos=document.getElementById("deleteSelectedVideos");
+const deleteAllVideos=document.getElementById("deleteAllVideos");
+let storedVideos=[];
+let nextVideoId=1;
+function formatVideoSize(bytes){return bytes>=1024*1024?(bytes/(1024*1024)).toFixed(1)+" MB":(bytes/1024).toFixed(0)+" KB";}
+function renderVideoStorage(){
+  const selected=storedVideos.filter(v=>v.selected).length;
+  videoCount.textContent=storedVideos.length+" video"+(storedVideos.length===1?"":"s")+" · "+selected+" selected";
+  selectAllVideos.checked=storedVideos.length>0&&selected===storedVideos.length;
+  selectAllVideos.indeterminate=selected>0&&selected<storedVideos.length;
+  deleteSelectedVideos.disabled=selected===0;
+  deleteAllVideos.disabled=storedVideos.length===0;
+  if(!storedVideos.length){videoStorageList.innerHTML='<div class="storage-empty">No videos in temporary Dashboard storage yet.</div>';return;}
+  videoStorageList.innerHTML=storedVideos.map(v=>'<article class="stored-video" data-video-id="'+v.id+'"><label class="stored-video-select"><input type="checkbox" data-select-video="'+v.id+'" '+(v.selected?'checked':'')+' aria-label="Select '+escapeVideoText(v.file.name)+'"></label><div class="stored-video-info"><strong>'+escapeVideoText(v.file.name)+'</strong><span>'+formatVideoSize(v.file.size)+' · '+escapeVideoText(v.file.type||"Video")+'</span></div><a class="btn btn-secondary stored-download" href="'+v.url+'" download="'+escapeVideoText(v.file.name)+'">Save to device</a></article>').join("");
+}
+function escapeVideoText(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function revokeVideo(v){URL.revokeObjectURL(v.url);}
+function deleteVideos(ids){
+  const targets=storedVideos.filter(v=>ids.includes(v.id));
+  if(!targets.length)return;
+  const msg="Delete "+targets.length+" selected video"+(targets.length===1?"":"s")+" from temporary Dashboard storage? Saved copies in your phone Gallery/Downloads will not be deleted.";
+  if(!confirm(msg))return;
+  targets.forEach(revokeVideo);
+  storedVideos=storedVideos.filter(v=>!ids.includes(v.id));
+  renderVideoStorage();
 }
 galleryPicker.addEventListener("change",()=>{
-  const file=galleryPicker.files&&galleryPicker.files[0];
-  if(!file)return;
-  if(!file.type.startsWith("video/")){alert("Please select a video file.");galleryPicker.value="";return;}
-  if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);
-  selectedVideo=file;selectedVideoUrl=URL.createObjectURL(file);
-  galleryPreview.src=selectedVideoUrl;
-  galleryFileName.textContent=file.name;
-  galleryFileSize.textContent=(file.size/(1024*1024)).toFixed(2)+" MB";
-  galleryFileType.textContent=file.type||"Video";
-  saveVideo.href=selectedVideoUrl;saveVideo.download=file.name;
-  galleryEmpty.hidden=true;galleryDetails.hidden=false;
+  const files=Array.from(galleryPicker.files||[]);
+  files.forEach(file=>{
+    if(!file.type.startsWith("video/"))return;
+    storedVideos.push({id:nextVideoId++,file,url:URL.createObjectURL(file),selected:false});
+  });
+  galleryPicker.value="";
+  renderVideoStorage();
 });
-document.getElementById("clearVideo").addEventListener("click",()=>{
-  if(!confirm("Clear only the temporary Dashboard selection? The original Gallery file will not be deleted."))return;
-  clearGallerySelection();
+videoStorageList.addEventListener("change",event=>{
+  const input=event.target.closest("[data-select-video]");
+  if(!input)return;
+  const item=storedVideos.find(v=>v.id===Number(input.dataset.selectVideo));
+  if(item)item.selected=input.checked;
+  renderVideoStorage();
 });
-
+selectAllVideos.addEventListener("change",()=>{
+  storedVideos.forEach(v=>v.selected=selectAllVideos.checked);
+  renderVideoStorage();
+});
+document.getElementById("deselectVideos").addEventListener("click",()=>{
+  storedVideos.forEach(v=>v.selected=false);
+  renderVideoStorage();
+});
+deleteSelectedVideos.addEventListener("click",()=>deleteVideos(storedVideos.filter(v=>v.selected).map(v=>v.id)));
+deleteAllVideos.addEventListener("click",()=>deleteVideos(storedVideos.map(v=>v.id)));
 // Intentionally no API keys, network calls, telemetry, agent execution or publishing actions.
