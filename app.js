@@ -82,7 +82,7 @@ async function deleteVideos(ids){
   const msg="Delete "+targets.length+" selected video"+(targets.length===1?"":"s")+" from Dashboard storage? Copies already saved to your phone will not be deleted.";
   if(!confirm(msg))return;
   try{
-    await dbRequest("readwrite",store=>{const tx=db.transaction("videos","readwrite");ids.forEach(id=>tx.objectStore("videos").delete(id));return null;});
+    await new Promise((resolve,reject)=>{const tx=db.transaction("videos","readwrite");const store=tx.objectStore("videos");ids.forEach(id=>store.delete(id));tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("Delete transaction aborted."));});
     targets.forEach(v=>{if(v.url)URL.revokeObjectURL(v.url);selectedIds.delete(v.id);});
     storedVideos=storedVideos.filter(v=>!ids.includes(v.id));renderVideoStorage();
     if(storageStatus)storageStatus.textContent="Deleted "+targets.length+" video"+(targets.length===1?"":"s")+" from Dashboard storage.";
