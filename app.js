@@ -57,4 +57,5 @@ document.getElementById("clearVideo").addEventListener("click",()=>{
   if(!confirm("Clear only the temporary Dashboard selection? The original Gallery file will not be deleted."))return;
   clearGallerySelection();
 });
-\n// Intentionally no API keys, network calls, telemetry, agent execution or publishing actions.
+
+// Intentionally no API keys, network calls, telemetry, agent execution or publishing actions.
