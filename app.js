@@ -78,7 +78,7 @@ function renderVideoStorage(){
   selectAllVideos.checked=storedVideos.length>0&&selected===storedVideos.length;
   selectAllVideos.indeterminate=selected>0&&selected<storedVideos.length;
   deleteSelectedVideos.disabled=selected===0;deleteAllVideos.disabled=storedVideos.length===0;
-  if(!storedVideos.length){videoStorageList.innerHTML='<div class="storage-empty">No AI-generated videos yet. Connect the generator to populate this library.</div>';return;}
+  if(!storedVideos.length){videoStorageList.innerHTML='<div class="storage-empty">No videos generated yet. Your completed AI videos will appear here automatically.</div>';return;}
   videoStorageList.innerHTML=storedVideos.map(v=>'<article class="stored-video" data-video-id="'+v.id+'"><label class="stored-video-select"><input type="checkbox" data-select-video="'+v.id+'" '+(selectedIds.has(v.id)?'checked':'')+' aria-label="Select '+escapeVideoText(v.name)+'"></label><div class="stored-video-info"><strong>'+escapeVideoText(v.name)+'</strong><span>'+formatVideoSize(v.size)+' · '+escapeVideoText(v.type||"Video")+'</span></div><button class="btn btn-secondary stored-preview" type="button" data-preview-video="'+v.id+'">Preview</button><a class="btn btn-secondary stored-download" href="'+v.url+'" download="'+escapeVideoText(v.name)+'">Save to device</a></article>').join("");
 }
 async function loadStoredVideos(){
@@ -88,10 +88,10 @@ async function loadStoredVideos(){
     storedVideos=rows.map(v=>({...v,url:null}));
     nextVideoId=storedVideos.reduce((m,v)=>Math.max(m,v.id+1),1);
     refreshVideoURLs();renderVideoStorage();
-    if(storageStatus)storageStatus.textContent="Local storage ready · "+storedVideos.length+" saved videos";
+    if(storageStatus)storageStatus.textContent="Generated-video list ready · "+storedVideos.length+" saved videos";
     updateStorageEstimate();
   }catch(error){
-    if(storageStatus)storageStatus.textContent="Local storage unavailable: "+(error.message||"browser storage error");
+    if(storageStatus)storageStatus.textContent="Generated-video list unavailable: "+(error.message||"browser storage error");
     videoStorageList.innerHTML='<div class="storage-empty">This browser could not open persistent storage. Try a current version of Chrome.</div>';
   }
 }
@@ -115,7 +115,7 @@ window.MoneyDecoded.addGeneratedVideo=async function(blob,metadata={}){
   const record={name:safeName,type:blob.type,size:blob.size,blob,addedAt:Date.now(),source:"ai-generator",prompt:String(metadata.prompt||"").slice(0,2000)};
   const id=await dbRequest("readwrite",store=>store.add(record));
   storedVideos.push({...record,id,url:URL.createObjectURL(blob)});
-  renderVideoStorage();if(storageStatus)storageStatus.textContent="AI-generated video received and saved in Dashboard library.";
+  renderVideoStorage();if(storageStatus)storageStatus.textContent="New AI video added to Generated Videos automatically.";
   updateStorageEstimate();return id;
 };
 const generatorStatus=document.getElementById("generatorStatus");
