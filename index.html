@@ -40,13 +40,17 @@
       <section class="view" id="view-gallery">
         <div class="section-head"><div><span class="eyebrow">AI OUTPUT LIBRARY</span><h2>Generated Videos</h2><p class="muted">Every completed AI video will appear here automatically. Download it or delete it when you choose.</p></div></div>
         <article class="panel storage-panel">
-          <div class="panel-head"><div><span class="eyebrow">AI VIDEO GENERATOR</span><h3>Create a video</h3></div><span class="tag amber-tag">EXTERNAL DEMO ONLY</span></div>
-          <p class="muted">LTX-2.5 is selected. The official Hugging Face demo can be opened separately, but it uses a shared GPU queue and is not connected to this dashboard yet.</p>
-          <div class="storage-actions"><a class="btn btn-primary" href="https://huggingface.co/spaces/Lightricks/LTX-2.5" target="_blank" rel="noopener noreferrer">Open official LTX-2.5 demo ↗</a></div>
-          <label class="small muted" for="videoPrompt">Video prompt</label>
-          <textarea id="videoPrompt" rows="4" placeholder="Describe the scene or video you want the AI to create…" disabled></textarea>
-          <div class="storage-actions"><button class="btn btn-primary" id="generateVideo" type="button" disabled>Generate Video · Integration pending</button></div>
-          <p id="generatorStatus" class="small muted" role="status">LTX-2.5 is selected, but direct dashboard generation and automatic saving are not connected. The official demo opens separately; free GPU queue availability is limited.</p>
+          <div class="panel-head"><div><span class="eyebrow">FREE VIDEO GENERATOR</span><h3>Create a motion video</h3></div><span class="tag green-tag">BROWSER RENDERER</span></div>
+          <p class="muted">Creates original animated typography and motion-graphics videos directly in Chrome, with no GPU, API key, payment or Gallery import. This is not photorealistic text-to-video and does not generate narration.</p>
+          <label class="small muted" for="videoPrompt">Describe the video or enter its key message</label>
+          <textarea id="videoPrompt" rows="4" maxlength="500" placeholder="Example: 5 costly credit card mistakes that beginners should avoid"></textarea>
+          <div class="storage-actions" style="align-items:end">
+            <label class="small muted" for="videoDuration">Duration<select id="videoDuration" class="toolbar-select"><option value="12">12 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label>
+            <label class="small muted" for="videoRatio">Format<select id="videoRatio" class="toolbar-select"><option value="9:16">Vertical · Shorts</option><option value="16:9">Landscape · YouTube</option></select></label>
+          </div>
+          <div class="storage-actions"><button class="btn btn-primary" id="generateVideo" type="button">Generate Video</button></div>
+          <p id="generatorStatus" class="small muted" role="status" aria-live="polite">Ready. Generated WebM videos are saved automatically to the Dashboard library. Keep Chrome open while rendering.</p>
+          <div class="notice warning"><span class="notice-icon">!</span><div><strong>LTX-2.5 is not connected yet</strong><p>The official model needs a compatible GPU host. This free browser renderer creates motion graphics, not realistic AI-generated scenes. No free GPU worker is deployed.</p><a href="https://huggingface.co/spaces/Lightricks/LTX-2.5" target="_blank" rel="noopener noreferrer">Open the official LTX-2.5 demo ↗</a></div></div>
         </article>
         <article class="panel storage-panel generated-library">
           <div class="panel-head"><div><span class="eyebrow">OUTPUTS FROM AI GENERATOR</span><h3>My generated videos</h3></div><span class="tag green-tag">AUTO-SAVED OUTPUTS</span></div>
@@ -63,6 +67,7 @@
       <footer class="footer"><span>Money Decoded · Control Center</span><span>Prototype · No AI agents connected · No publishing access</span></footer>
     </main>
   </div>
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=11"></script>
+  <script src="./browser-generator.js?v=1"></script>
 </body>
 </html>
