@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Gallery Storage · Money Decoded</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf3fb;font:16px system-ui,sans-serif;padding:20px}.wrap{max-width:680px;margin:auto}.top a{color:#8de7cc}.panel{margin-top:22px;background:#111c2d;border:1px solid #30425a;border-radius:16px;padding:20px}h1{font-size:26px;margin:12px 0}p{color:#aab8ca;line-height:1.5}.pick,button{display:block;width:100%;padding:15px;border:0;border-radius:10px;background:#1c514b;color:white;font-weight:700;font-size:16px;text-align:center;margin:12px 0;cursor:pointer}input{display:none}video{width:100%;max-height:55vh;background:#05090f;border-radius:10px;margin-top:15px}button.secondary{background:#26364d}#details[hidden],#empty[hidden]{display:none}.meta{overflow-wrap:anywhere;color:#b7c6d8;font-size:13px;margin:10px 0}.warn{border:1px solid #665239;background:#2a241b;border-radius:10px;padding:13px;color:#e8c68e;font-size:13px}
+</style>
+</head><body><main class="wrap">
+<div class="top"><a href="./">← Back to dashboard</a></div>
+<h1>Gallery & Video Storage</h1><p>Choose one video from your Android Gallery or file picker. This page processes it locally in this browser tab.</p>
+<section class="panel">
+<label class="pick" for="picker">Choose video from device</label><input id="picker" type="file" accept="video/*">
+<div id="empty">No video selected.</div>
+<div id="details" hidden><video id="preview" controls playsinline></video><div class="meta" id="meta"></div><a id="save" class="pick" download>Save video to device</a><button class="secondary" id="clear">Clear dashboard selection</button></div>
+<div class="warn">This is not continuous Gallery sync. Android/Chrome may save to Downloads. This page cannot delete your original Gallery file. Verify the saved copy before clearing this temporary selection.</div>
+</section></main>
+<script>
+const picker=document.getElementById('picker'),empty=document.getElementById('empty'),details=document.getElementById('details'),preview=document.getElementById('preview'),meta=document.getElementById('meta'),save=document.getElementById('save');let url=null;
+function clear(){if(url)URL.revokeObjectURL(url);url=null;preview.removeAttribute('src');preview.load();save.removeAttribute('href');save.removeAttribute('download');picker.value='';details.hidden=true;empty.hidden=false;meta.textContent='';}
+picker.addEventListener('change',()=>{const f=picker.files&&picker.files[0];if(!f)return;if(!f.type.startsWith('video/')){alert('Please choose a video file.');picker.value='';return;}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);preview.src=url;meta.textContent=f.name+' · '+(f.size/1048576).toFixed(2)+' MB · '+(f.type||'video');save.href=url;save.download=f.name;empty.hidden=true;details.hidden=false;});
+document.getElementById('clear').addEventListener('click',()=>{if(confirm('Clear only this temporary page selection? The original Gallery file will not be deleted.'))clear();});
+</script></body></html>
