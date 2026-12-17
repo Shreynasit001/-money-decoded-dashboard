@@ -19,7 +19,42 @@ document.getElementById("pipeline").innerHTML=stages.map(s=>`<article class="sta
 const list=document.getElementById("approvalList");list.innerHTML=approvals.map((a,i)=>`<label class="approval-item"><input type="checkbox" data-approval="${i}"><span>${a}</span></label>`).join("");
 function updateCount(){const n=list.querySelectorAll("input:checked").length;document.getElementById("approvalCount").textContent=`${n} of ${approvals.length} checked`;}
 list.addEventListener("change",updateCount);document.getElementById("resetApproval").addEventListener("click",()=>{list.querySelectorAll("input").forEach(x=>x.checked=false);updateCount();});
-const titles={overview:"Overview",agents:"Agent roster",workflow:"Production workflow",security:"Security & approvals",setup:"Setup guide"};
+const titles={overview:"Overview",agents:"Agent roster",workflow:"Production workflow",security:"Security & approvals",gallery:"Gallery & video storage",setup:"Setup guide"};
 function showView(n){if(!titles[n])n="overview";document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===`view-${n}`));document.querySelectorAll(".nav-link").forEach(a=>a.classList.toggle("active",a.dataset.view===n));document.getElementById("pageTitle").textContent=titles[n];document.getElementById("sidebar").classList.remove("open");}
 document.querySelectorAll(".nav-link").forEach(a=>a.addEventListener("click",()=>showView(a.dataset.view)));document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));window.addEventListener("hashchange",()=>showView(location.hash.slice(1)));showView(location.hash.slice(1)||"overview");
-// Intentionally no API keys, network calls, telemetry, agent execution or publishing actions.
+
+// Local-only Gallery/file-picker workflow. No upload, cloud sync or deletion of originals.
+const galleryPicker=document.getElementById("galleryPicker");
+const galleryEmpty=document.getElementById("galleryEmpty");
+const galleryDetails=document.getElementById("galleryDetails");
+const galleryPreview=document.getElementById("galleryPreview");
+const galleryFileName=document.getElementById("galleryFileName");
+const galleryFileSize=document.getElementById("galleryFileSize");
+const galleryFileType=document.getElementById("galleryFileType");
+const saveVideo=document.getElementById("saveVideo");
+let selectedVideo=null, selectedVideoUrl=null;
+function clearGallerySelection(){
+  if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);
+  selectedVideo=null;selectedVideoUrl=null;
+  galleryPreview.removeAttribute("src");galleryPreview.load();
+  saveVideo.removeAttribute("href");saveVideo.removeAttribute("download");
+  galleryPicker.value="";galleryDetails.hidden=true;galleryEmpty.hidden=false;
+}
+galleryPicker.addEventListener("change",()=>{
+  const file=galleryPicker.files&&galleryPicker.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("video/")){alert("Please select a video file.");galleryPicker.value="";return;}
+  if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl);
+  selectedVideo=file;selectedVideoUrl=URL.createObjectURL(file);
+  galleryPreview.src=selectedVideoUrl;
+  galleryFileName.textContent=file.name;
+  galleryFileSize.textContent=(file.size/(1024*1024)).toFixed(2)+" MB";
+  galleryFileType.textContent=file.type||"Video";
+  saveVideo.href=selectedVideoUrl;saveVideo.download=file.name;
+  galleryEmpty.hidden=true;galleryDetails.hidden=false;
+});
+document.getElementById("clearVideo").addEventListener("click",()=>{
+  if(!confirm("Clear only the temporary Dashboard selection? The original Gallery file will not be deleted."))return;
+  clearGallerySelection();
+});
+\n// Intentionally no API keys, network calls, telemetry, agent execution or publishing actions.
