@@ -7,7 +7,7 @@
   <meta name="description" content="Money Decoded production planning dashboard.">
   <title>Money Decoded · Control Center</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
   <div class="shell">
@@ -28,6 +28,7 @@
       <section class="view active" id="view-overview">
         <div class="hero"><div><p class="eyebrow light">PRODUCTION COMMAND</p><h2>Build trust.<br><em>Earn attention.</em></h2><p class="hero-copy">One workspace to plan, review and eventually automate every stage of the Money Decoded channel.</p></div><div class="hero-orbit"><div class="orbit-ring"></div><div class="orbit-core">MD<span>AI</span></div><b class="orbit-node node-a">R</b><b class="orbit-node node-b">Q</b><b class="orbit-node node-c">S</b></div></div>
         <div class="notice warning"><span class="notice-icon">!</span><div><strong>Honest status: dashboard prototype only</strong><p>Agents are not connected yet. No video, voice, research or upload job runs from this page.</p></div></div>
+        <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:16px 0"><div><span class="eyebrow">ON-DEVICE VIDEO</span><h3 style="margin:4px 0">Gallery & video storage</h3><p class="muted" style="margin:0">Open Gallery tools without leaving this dashboard.</p></div><button class="btn btn-primary" type="button" onclick="window.showDashboardView('gallery')">Open Gallery storage →</button></div>
         <div class="section-head"><div><span class="eyebrow">SYSTEM SNAPSHOT</span><h2>Control room</h2></div><span class="muted">Static prototype</span></div>
         <div class="metric-grid"><article class="metric"><span class="metric-label">Agents defined</span><strong>11</strong><span class="metric-foot">Role specifications in plan</span></article><article class="metric"><span class="metric-label">Connected agents</span><strong>0</strong><span class="metric-foot"><span class="tiny-dot amber"></span> Integration pending</span></article><article class="metric"><span class="metric-label">Live workflows</span><strong>0</strong><span class="metric-foot">No unattended execution</span></article><article class="metric"><span class="metric-label">Budget policy</span><strong>₹0</strong><span class="metric-foot">No paid API or trial allowed</span></article></div>
         <div class="two-col"><article class="panel"><div class="panel-head"><div><span class="eyebrow">NEXT MILESTONE</span><h3>Connect the first verified tool</h3></div><span class="tag amber-tag">NOT STARTED</span></div><p class="muted">Before connecting any agent, verify that its service is genuinely free, works on mobile, and does not require a payment card or paid credits.</p><ol class="milestones"><li class="done"><span>1</span><div><b>Repository foundation</b><small>Channel config and release templates created</small></div></li><li class="current"><span>2</span><div><b>Dashboard prototype</b><small>This interface; no backend connection yet</small></div></li><li><span>3</span><div><b>Voice and video tests</b><small>Verify free access and export quality</small></div></li><li><span>4</span><div><b>Review and release pipeline</b><small>Human approval before publishing</small></div></li></ol></article>
@@ -57,6 +58,6 @@
       <footer class="footer"><span>Money Decoded · Control Center</span><span>Prototype · No AI agents connected · No publishing access</span></footer>
     </main>
   </div>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
