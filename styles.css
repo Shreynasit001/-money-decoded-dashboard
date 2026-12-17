@@ -17,3 +17,6 @@
 .btn-danger{background:#42232a;border-color:#81404a;color:#ffdce0}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:720px){.stored-video{flex-wrap:wrap}.stored-video-info{min-width:calc(100% - 50px)}.stored-download{margin-left:39px}.bulk-actions{display:grid;grid-template-columns:1fr 1fr}.bulk-actions #deleteAllVideos{grid-column:1/-1}}
+
+.stored-preview{white-space:nowrap;font-size:11px}
+#storageStatus{margin:2px 0 8px}
